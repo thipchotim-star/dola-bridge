@@ -92,10 +92,14 @@ class CubbitStore:
         existing.append({"ts": ts, "role": "assistant", "content": assistant_reply})
 
         body = "\n".join(json.dumps(rec, ensure_ascii=False) for rec in existing) + "\n"
-        self.s3.put_object(
-            Bucket=self.bucket,
-            Key=key,
-            Body=body.encode("utf-8"),
-            ContentType="application/x-ndjson; charset=utf-8",
-        )
-        return key
+        try:
+            self.s3.put_object(
+                Bucket=self.bucket,
+                Key=key,
+                Body=body.encode("utf-8"),
+                ContentType="application/x-ndjson; charset=utf-8",
+            )
+            return key
+        except ClientError as exc:
+            code = str(exc.response.get("Error", {}).get("Code", "Error"))
+            return f"cubbit_skipped:{code}"
