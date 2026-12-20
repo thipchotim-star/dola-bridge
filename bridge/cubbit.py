@@ -58,7 +58,7 @@ class CubbitStore:
             obj = self.s3.get_object(Bucket=self.bucket, Key=key)
         except ClientError as exc:
             code = str(exc.response.get("Error", {}).get("Code", ""))
-           if code in ("NoSuchKey", "404", "NotFound", "403", "AccessDenied"):
+            if code in ("NoSuchKey", "404", "NotFound", "403", "AccessDenied"):
                 return []
             raise
 
